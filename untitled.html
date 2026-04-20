@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YM - حكاية حب</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@200;300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#0a0012;--bg2:#120020;--txt:#f8e8ff;--txt2:#c9a0dc;
+--pink:#ff4d8d;--rose:#ff85a2;--purple:#a855f7;--soft:#c084fc;
+--glowP:rgba(255,77,141,.4);--glowV:rgba(168,85,247,.3);
+--card:rgba(255,255,255,.03);--bdr:rgba(255,255,255,.08);
+--gold:#ffd700;--gold2:#ffecb3;
+}
+.light{--bg:#fff5f7;--bg2:#ffeef3;--txt:#3d1045;--txt2:#8b4d6e;
+--pink:#e11d63;--rose:#f472b6;--purple:#9333ea;--soft:#c084fc;
+--glowP:rgba(225,29,99,.2);--glowV:rgba(147,51,234,.15);
+--card:rgba(255,255,255,.7);--bdr:rgba(0,0,0,.06);
+--gold:#d4a017;--gold2:#f5d77a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;transition:background 1.2s,color 1.2s}
+::selection{background:var(--pink);color:#fff}
+
+/* بار التقدم */
+.prog{position:fixed;top:0;right:0;height:3px;background:linear-gradient(to left,var(--pink),var(--purple));z-index:10001;transition:width .1s;box-shadow:0 0 12px var(--glowP)}
+
+/* الكانفاسات */
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#pC{z-index:0}#cC{z-index:9999;opacity:0;transition:opacity .3s}#cC.on{opacity:1}
+
+/* توهج الماوس */
+.glow{position:fixed;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--glowP),transparent 70%);pointer-events:none;z-index:1;transform:translate(-50%,-50%);opacity:0;transition:opacity .5s}
+.glow.on{opacity:1}
+
+/* بقع الخلفية */
+.blob{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;transition:opacity 1.5s}
+.blob1{width:400px;height:400px;background:var(--glowP);top:-10%;left:-5%;opacity:.12;animation:blobF 25s ease-in-out infinite}
+.blob2{width:350px;height:350px;background:var(--glowV);bottom:-5%;right:-5%;opacity:.1;animation:blobF 30s ease-in-out infinite reverse}
+.blob3{width:300px;height:300px;background:rgba(255,133,162,.15);top:40%;left:50%;opacity:.08;animation:blobF 20s ease-in-out infinite 5s}
+
+/* كلمات عائمة */
+#fw{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fw{position:absolute;bottom:-40px;font-family:'Amiri',serif;color:var(--pink);animation:fwUp var(--d) linear forwards}
+
+/* شرارة الماوس */
+.spark{position:fixed;width:4px;height:4px;border-radius:50%;background:var(--pink);pointer-events:none;z-index:9998;animation:spkF .7s ease-out forwards}
+
+/* ناف القسم */
+.snav{position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:9999;display:flex;flex-direction:column;gap:10px;opacity:0;transition:opacity .5s}
+.snav.on{opacity:1}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--bdr);transition:all .3s;cursor:pointer;border:none}
+.sdot.act{background:var(--pink);box-shadow:0 0 10px var(--glowP);transform:scale(1.4)}
+
+/* شاشة الافتتاح */
+.intro{position:fixed;inset:0;z-index:10002;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transition:opacity 1.5s,visibility 1.5s}
+.intro.off{opacity:0;visibility:hidden}
+.intro .ym-logo{width:160px;height:160px;margin-bottom:30px;animation:iPulse 2s ease-in-out infinite;filter:drop-shadow(0 0 40px var(--glowP))}
+.intro h1{font-family:'Amiri',serif;font-size:clamp(2.5rem,8vw,4.5rem);font-weight:700;background:linear-gradient(135deg,var(--pink),var(--purple),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200% 200%;animation:shim 3s ease-in-out infinite}
+.intro p{font-size:clamp(.85rem,2.5vw,1.1rem);color:var(--txt2);font-weight:300;margin:8px 0 40px;letter-spacing:3px}
+.ibtn{padding:16px 50px;font-family:'Tajawal',sans-serif;font-size:1.1rem;font-weight:500;color:#fff;background:linear-gradient(135deg,var(--pink),var(--purple));border:none;border-radius:50px;cursor:pointer;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s;box-shadow:0 0 30px var(--glowP)}
+.ibtn:hover{transform:scale(1.06);box-shadow:0 0 50px var(--glowP),0 0 80px var(--glowV)}
+.ibtn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(100%);animation:shine 3s ease-in-out infinite}
+.intro .hint{margin-top:20px;font-size:.7rem;color:var(--txt2);opacity:.4}
+
+/* الأقسام */
+section{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px}
+.sr{opacity:0;transform:translateY(50px);transition:opacity .9s,transform .9s}
+.sr.v{opacity:1;transform:translateY(0)}
+.stitle{font-family:'Amiri',serif;font-size:clamp(1.7rem,5vw,2.8rem);font-weight:700;margin-bottom:14px;text-align:center;background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sdiv{width:60px;height:2px;background:linear-gradient(to left,var(--pink),var(--purple));margin:0 auto 36px;border-radius:2px}
+
+/* البطل */
+.hero{text-align:center}
+.hero-g{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,var(--glowP),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:gPulse 4s ease-in-out infinite;pointer-events:none}
+.hero p{font-family:'Amiri',serif;font-size:clamp(1.1rem,3.5vw,1.7rem);font-style:italic;color:var(--txt2);max-width:600px;line-height:2;position:relative;z-index:2}
+.scroll-h{position:absolute;bottom:36px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:bounce 2s ease-in-out infinite}
+.scroll-h span{font-size:.7rem;color:var(--txt2);opacity:.4}
+
+/* قسم YM */
+.ym-sec{text-align:center}
+.mono-svg{width:clamp(200px,50vw,320px);height:clamp(200px,50vw,320px);transform:scale(.5);opacity:0;transition:transform 1.5s cubic-bezier(.34,1.56,.64,1),opacity 1s ease .3s}
+.ym-sec.v .mono-svg{transform:scale(1);opacity:1}
+.ym-ring-outer{stroke-dasharray:880;stroke-dashoffset:880;transition:stroke-dashoffset 2.5s ease .5s}
+.ym-sec.v .ym-ring-outer{stroke-dashoffset:0}
+.ym-ring-inner{stroke-dasharray:723;stroke-dashoffset:723;transition:stroke-dashoffset 2s ease .8s}
+.ym-sec.v .ym-ring-inner{stroke-dashoffset:0}
+.ym-heart-anim{transform:scale(0);transition:transform .8s cubic-bezier(.34,1.56,.64,1) 1.8s}
+.ym-sec.v .ym-heart-anim{transform:scale(1)}
+.ym-sub{font-family:'Amiri',serif;font-size:clamp(1.2rem,3vw,1.6rem);color:var(--txt2);margin-top:24px;opacity:0;transition:opacity 1s ease 2.2s;font-style:italic}
+.ym-sec.v .ym-sub{opacity:1}
+.ym-date{font-size:.85rem;color:var(--pink);margin-top:8px;opacity:0;transition:opacity 1s ease 2.5s;font-weight:300;letter-spacing:2px}
+.ym-sec.v .ym-date{opacity:1}
+
+/* الرسالة */
+.letter-sec{background:transparent}
+.ltr-box{max-width:700px;width:100%;padding:44px 36px;background:var(--card);border:1px solid var(--bdr);border-radius:24px;backdrop-filter:blur(20px);position:relative;overflow:hidden}
+.ltr-box::before{content:'';position:absolute;top:0;right:0;width:200px;height:200px;background:radial-gradient(circle,var(--glowP),transparent 70%);opacity:.2;pointer-events:none}
+.ltr-greet{font-family:'Amiri',serif;font-size:1.5rem;font-weight:700;color:var(--pink);margin-bottom:20px}
+.ltr-body{font-family:'Amiri',serif;font-size:clamp(.95rem,2.5vw,1.1rem);line-height:2.2;min-height:180px;white-space:pre-wrap}
+.tcur{display:inline-block;width:2px;height:1.2em;background:var(--pink);margin-right:2px;vertical-align:text-bottom;animation:blink .8s step-end infinite}
+.tcur.h{display:none}
+.skip{display:inline-flex;align-items:center;gap:6px;margin-top:20px;padding:7px 18px;font-family:'Tajawal',sans-serif;font-size:.78rem;color:var(--txt2);background:transparent;border:1px solid var(--bdr);border-radius:20px;cursor:pointer;transition:all .3s;opacity:0}
+.skip.v{opacity:1}
+.skip:hover{border-color:var(--pink);color:var(--pink)}
+
+/* كلمات سرية */
+.sw{position:relative;color:var(--pink);cursor:pointer;border-bottom:1px dotted var(--pink);transition:text-shadow .3s}
+.sw:hover{text-shadow:0 0 10px var(--glowP)}
+.sw .st{position:absolute;bottom:calc(100% + 10px);right:50%;transform:translateX(50%) scale(.8);background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;padding:9px 16px;border-radius:12px;font-family:'Tajawal',sans-serif;font-size:.78rem;white-space:nowrap;opacity:0;visibility:hidden;transition:all .3s;pointer-events:none;z-index:100;box-shadow:0 4px 20px var(--glowP)}
+.sw .st::after{content:'';position:absolute;top:100%;right:50%;transform:translateX(50%);border:6px solid transparent;border-top-color:var(--pink)}
+.sw:hover .st,.sw.act .st{opacity:1;visibility:visible;transform:translateX(50%) scale(1)}
+
+/* أسباب الحب */
+.reasons-sec{background:transparent}
+.reasons-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:800px;width:100%}
+.r-card{padding:32px 24px;background:var(--card);border:1px solid var(--bdr);border-radius:20px;backdrop-filter:blur(10px);text-align:center;transition:transform .4s,box-shadow .4s,border-color .4s;cursor:default;opacity:0;transform:translateY(30px)}
+.r-card.v{opacity:1;transform:translateY(0)}
+.r-card:hover{transform:translateY(-6px);box-shadow:0 12px 40px var(--glowV);border-color:var(--purple)}
+.r-icon{font-size:2rem;margin-bottom:14px;display:block}
+.r-title{font-family:'Amiri',serif;font-size:1.2rem;font-weight:700;margin-bottom:8px;color:var(--txt)}
+.r-desc{font-size:.88rem;color:var(--txt2);line-height:1.8}
+
+/* العهود */
+.vows-sec{background:transparent}
+.vows-list{max-width:600px;width:100%;display:flex;flex-direction:column;gap:32px}
+.vow-item{display:flex;gap:20px;align-items:flex-start;opacity:0;transform:translateX(30px);transition:all .8s}
+.vow-item.v{opacity:1;transform:translateX(0)}
+.vow-num{min-width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;color:#fff;flex-shrink:0;box-shadow:0 4px 20px var(--glowP)}
+.vow-content h3{font-family:'Amiri',serif;font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.vow-content p{font-size:.92rem;color:var(--txt2);line-height:1.8}
+
+/* التايم لاين */
+.tl{position:relative;max-width:600px;width:100%}
+.tl::before{content:'';position:absolute;right:22px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,transparent,var(--pink),var(--purple),transparent)}
+.tli{position:relative;padding-right:64px;margin-bottom:44px;opacity:0;transform:translateX(30px);transition:all .8s}
+.tli.v{opacity:1;transform:translateX(0)}
+.tld{position:absolute;right:14px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--pink);box-shadow:0 0 20px var(--glowP);display:flex;align-items:center;justify-content:center}
+.tld::after{content:'';width:7px;height:7px;border-radius:50%;background:#fff}
+.tl-date{font-size:.78rem;color:var(--rose);font-weight:500;margin-bottom:6px}
+.tl-title{font-family:'Amiri',serif;font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.tl-desc{font-size:.9rem;color:var(--txt2);line-height:1.8}
+
+/* المفاجأة */
+.surp-sec{text-align:center}
+.surp-btn{padding:18px 46px;font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:500;color:#fff;background:linear-gradient(135deg,var(--purple),var(--pink));border:none;border-radius:50px;cursor:pointer;transition:all .4s;box-shadow:0 0 30px var(--glowV);overflow:hidden}
+.surp-btn:hover{transform:scale(1.06);box-shadow:0 0 50px var(--glowV),0 0 80px var(--glowP)}
+.surp-msg{margin-top:28px;font-family:'Amiri',serif;font-size:1.4rem;font-weight:700;color:var(--pink);opacity:0;transform:scale(.8);transition:all 1s}
+.surp-msg.v{opacity:1;transform:scale(1)}
+.surp-sub{margin-top:10px;font-size:.95rem;color:var(--txt2);opacity:0;transition:opacity 1s ease .5s}
+.surp-sub.v{opacity:1}
+.surp-btn.clk{pointer-events:none;opacity:0;transform:scale(.5);transition:all .5s}
+
+/* مقياس الحب */
+.meter-sec{text-align:center}
+.meter-svg{width:clamp(220px,50vw,300px);height:auto;margin-bottom:16px}
+.meter-arc-bg{fill:none;stroke:var(--bdr);stroke-width:10;stroke-linecap:round}
+.meter-arc-fill{fill:none;stroke:url(#mGrad);stroke-width:10;stroke-linecap:round;stroke-dasharray:251;stroke-dashoffset:251;transition:stroke-dashoffset 2s cubic-bezier(.4,0,.2,1)}
+.meter-arc-fill.full{stroke-dashoffset:0}
+.meter-val{font-family:'Tajawal',sans-serif;font-size:2.5rem;font-weight:900;fill:var(--pink);text-anchor:middle}
+.meter-label{font-family:'Tajawal',sans-serif;font-size:.8rem;fill:var(--txt2);text-anchor:center}
+.meter-btn{padding:14px 40px;font-family:'Tajawal',sans-serif;font-size:1rem;font-weight:500;color:#fff;background:linear-gradient(135deg,var(--pink),var(--rose));border:none;border-radius:50px;cursor:pointer;transition:all .3s;box-shadow:0 0 20px var(--glowP);margin-top:10px}
+.meter-btn:hover{transform:scale(1.05);box-shadow:0 0 40px var(--glowP)}
+.meter-btn.clk{pointer-events:none;opacity:.5}
+.meter-result{margin-top:16px;font-family:'Amiri',serif;font-size:1.1rem;color:var(--txt2);opacity:0;transition:opacity 1s ease 1.5s;font-style:italic}
+.meter-result.v{opacity:1}
+
+/* العد التنازلي */
+.cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:460px;width:100%;margin-top:36px}
+.cd-item{padding:22px 10px;background:var(--card);border:1px solid var(--bdr);border-radius:20px;backdrop-filter:blur(10px);transition:transform .3s,box-shadow .3s}
+.cd-item:hover{transform:translateY(-4px);box-shadow:0 8px 30px var(--glowV)}
+.cd-num{font-family:'Tajawal',sans-serif;font-size:clamp(1.8rem,6vw,2.8rem);font-weight:800;background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.cd-lbl{font-size:.75rem;color:var(--txt2);margin-top:6px;font-weight:300}
+
+/* السؤال */
+.q-text{font-family:'Amiri',serif;font-size:clamp(1.6rem,5vw,2.6rem);font-weight:700;line-height:1.6;margin-bottom:44px;background:linear-gradient(135deg,var(--pink),var(--rose),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200% 200%;animation:shim 4s ease-in-out infinite}
+.q-btns{display:flex;gap:20px;justify-content:center;align-items:center;position:relative;min-height:80px;flex-wrap:wrap}
+.y-btn{padding:16px 56px;font-family:'Tajawal',sans-serif;font-size:1.2rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pink),#ff1a6d);border:none;border-radius:50px;cursor:pointer;transition:all .4s;box-shadow:0 0 30px var(--glowP);z-index:5}
+.y-btn:hover{transform:scale(1.1);box-shadow:0 0 60px var(--glowP),0 0 100px var(--glowP)}
+.n-btn{padding:12px 36px;font-family:'Tajawal',sans-serif;font-size:.95rem;color:var(--txt2);background:transparent;border:1px solid var(--bdr);border-radius:50px;cursor:pointer;position:absolute;z-index:5;transition:all .3s}
+.n-btn.van{opacity:0;transform:scale(0)!important;pointer-events:none}
+.n-msg{position:absolute;bottom:-36px;font-size:.82rem;color:var(--rose);opacity:0;transition:opacity .5s}
+.n-msg.v{opacity:1}
+
+/* الخاتمة */
+.fin{opacity:0;transform:translateY(60px);transition:all 1.5s}
+.fin.v{opacity:1;transform:translateY(0)}
+.ring-svg{width:clamp(100px,25vw,160px);height:auto;margin-bottom:30px;filter:drop-shadow(0 0 30px rgba(255,215,0,.3));animation:ringFloat 3s ease-in-out infinite}
+.fin-msg{font-family:'Amiri',serif;font-size:clamp(1.8rem,6vw,3.2rem);font-weight:700;line-height:1.6;margin-bottom:16px;background:linear-gradient(135deg,var(--pink),var(--purple),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:300% 300%;animation:shim 3s ease-in-out infinite}
+.fin-sub{font-family:'Amiri',serif;font-size:clamp(.95rem,3vw,1.2rem);color:var(--txt2);font-style:italic;margin-bottom:40px;line-height:2;max-width:550px}
+.fin-btn{padding:18px 56px;font-family:'Tajawal',sans-serif;font-size:1.15rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pink),var(--purple));border:none;border-radius:50px;cursor:pointer;transition:all .4s;box-shadow:0 0 40px var(--glowP);position:relative;overflow:hidden}
+.fin-btn:hover{transform:scale(1.08);box-shadow:0 0 60px var(--glowP),0 0 100px var(--glowV)}
+.fin-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(255,255,255,.25),transparent);transform:translateX(100%);animation:shine 2.5s ease-in-out infinite}
+
+/* أوفرلاي نهائي */
+.fo{position:fixed;inset:0;z-index:20002;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a0012,#1a0030,#0a0012);opacity:0;visibility:hidden;transition:opacity 1.5s,visibility 1.5s}
+.fo.v{opacity:1;visibility:visible}
+.fo .fo-ym{width:120px;height:120px;margin-bottom:24px;filter:drop-shadow(0 0 30px var(--glowP))}
+.fo .fo-txt{font-family:'Amiri',serif;font-size:clamp(2rem,7vw,3.8rem);font-weight:700;background:linear-gradient(135deg,#ff4d8d,#ff85a2,#a855f7,#ff4d8d);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shim 3s ease-in-out infinite;text-align:center;padding:0 20px}
+.fo .fo-sub{font-family:'Amiri',serif;font-size:clamp(.9rem,3vw,1.3rem);color:#c9a0dc;margin-top:14px;font-style:italic}
+
+/* أزرار عائمة */
+.fbtn{position:fixed;z-index:9999;width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--bdr);backdrop-filter:blur(10px);color:var(--txt);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;opacity:0}
+.fbtn.on{opacity:1}
+.fbtn:hover{border-color:var(--pink);box-shadow:0 0 20px var(--glowP)}
+#mus{bottom:24px;left:24px}
+#hb{bottom:80px;left:24px}
+.mbars{display:flex;gap:3px;align-items:flex-end;height:16px}
+.mbars span{width:3px;background:var(--pink);border-radius:2px;transition:height .3s}
+.mbars.play span:nth-child(1){animation:mBar .6s ease-in-out infinite alternate;height:5px}
+.mbars.play span:nth-child(2){animation:mBar .6s ease-in-out infinite alternate .15s;height:11px}
+.mbars.play span:nth-child(3){animation:mBar .6s ease-in-out infinite alternate .3s;height:7px}
+.mbars.play span:nth-child(4){animation:mBar .6s ease-in-out infinite alternate .1s;height:13px}
+.mbars span{height:3px!important;animation:none!important}
+.hb-icon{transition:transform .2s}
+.hb-icon.beat{transform:scale(1.3)}
+
+/* قلوب متطايرة */
+.fh{position:fixed;pointer-events:none;z-index:9997;animation:fhA var(--dur) ease-out forwards;font-size:var(--sz);filter:drop-shadow(0 0 6px var(--glowP))}
+
+/* الأنيميشن */
+@keyframes iPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes shim{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes gPulse{0%,100%{opacity:.3;transform:translate(-50%,-50%) scale(1)}50%{opacity:.6;transform:translate(-50%,-50%) scale(1.2)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shine{0%{transform:translateX(100%)}50%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes fhA{0%{transform:translateY(0) scale(0) rotate(0);opacity:1}15%{transform:translateY(-15vh) scale(1) rotate(-10deg);opacity:1}100%{transform:translateY(-105vh) scale(.4) rotate(20deg);opacity:0}}
+@keyframes mBar{0%{height:4px}100%{height:16px}}
+@keyframes fwUp{0%{transform:translateY(0) rotate(0);opacity:var(--o)}100%{transform:translateY(-110vh) rotate(15deg);opacity:0}}
+@keyframes spkF{0%{transform:scale(1);opacity:.8}100%{transform:scale(0);opacity:0}}
+@keyframes blobF{0%,100%{transform:translate(0,0)}25%{transform:translate(30px,-40px)}50%{transform:translate(-20px,30px)}75%{transform:translate(40px,20px)}}
+@keyframes ringFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+@media(max-width:640px){
+section{padding:60px 16px}
+.ltr-box{padding:28px 20px;border-radius:16px}
+.reasons-grid{grid-template-columns:1fr}
+.cd-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.cd-item{padding:16px 8px}
+.glow{display:none}
+.snav{display:none}
+.vow-item{gap:14px}
+.vow-num{min-width:40px;height:40px;font-size:.95rem}
+}
+@media(min-width:641px){.n-btn{transition:all .3s ease}}
+</style>
+</head>
+<body>
+
+<div class="prog" id="prog"></div>
+<canvas id="pC"></canvas>
+<canvas id="cC"></canvas>
+<div class="glow" id="glow"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<div id="fw"></div>
+
+<!-- ناف الأقسام -->
+<nav class="snav" id="snav">
+<button class="sdot act" data-i="0" aria-label="البطل"></button>
+<button class="sdot" data-i="1" aria-label="YM"></button>
+<button class="sdot" data-i="2" aria-label="الرسالة"></button>
+<button class="sdot" data-i="3" aria-label="الأسباب"></button>
+<button class="sdot" data-i="4" aria-label="العهود"></button>
+<button class="sdot" data-i="5" aria-label="القصة"></button>
+<button class="sdot" data-i="6" aria-label="المفاجأة"></button>
+<button class="sdot" data-i="7" aria-label="المقياس"></button>
+<button class="sdot" data-i="8" aria-label="العد"></button>
+<button class="sdot" data-i="9" aria-label="السؤال"></button>
+<button class="sdot" data-i="10" aria-label="الخاتمة"></button>
+</nav>
+
+<!-- شاشة الافتتاح -->
+<div class="intro" id="intro">
+<svg class="ym-logo" viewBox="0 0 300 300">
+<defs>
+<linearGradient id="ig" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4d8d"/><stop offset="50%" stop-color="#c084fc"/><stop offset="100%" stop-color="#ff85a2"/></linearGradient>
+<filter id="igl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="150" cy="150" r="140" fill="none" stroke="url(#ig)" stroke-width=".5" opacity=".2"/>
+<circle cx="150" cy="150" r="115" fill="none" stroke="url(#ig)" stroke-width="1" opacity=".15" stroke-dasharray="6 4"/>
+<text x="90" y="195" font-family="Georgia,serif" font-size="155" font-weight="bold" fill="url(#ig)" filter="url(#igl)" text-anchor="middle">Y</text>
+<text x="215" y="195" font-family="Georgia,serif" font-size="155" font-weight="bold" fill="url(#ig)" filter="url(#igl)" text-anchor="middle">M</text>
+<text x="152" y="78" font-size="34" fill="#ff4d8d" text-anchor="middle" filter="url(#igl)">♥</text>
+</svg>
+<h1>حكاية حب</h1>
+<p>قصة اتحكت فيها الأقدار</p>
+<button class="ibtn" id="introBtn">ادخلي عالمنا</button>
+<p class="hint">🎧 أنصحك بالصوت</p>
+</div>
+
+<!-- المحتوى -->
+<main id="main" style="display:none">
+
+<!-- البطل -->
+<section class="hero" data-s="0">
+<div class="hero-g"></div>
+<div class="sr"><p>"في لحظة ما، الكون بيوقف شوية... عشان يخلّيك تشوف حاجة تغيّر كل حاجة"</p></div>
+<div class="scroll-h"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span>اسحبي لتحت</span></div>
+</section>
+
+<!-- YM مونوغرام -->
+<section class="ym-sec sr" data-s="1">
+<svg class="mono-svg" viewBox="0 0 300 300">
+<defs>
+<linearGradient id="mg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4d8d"/><stop offset="50%" stop-color="#c084fc"/><stop offset="100%" stop-color="#ff85a2"/></linearGradient>
+<filter id="mgl"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle class="ym-ring-outer" cx="150" cy="150" r="140" fill="none" stroke="url(#mg)" stroke-width=".8" opacity=".25"/>
+<circle class="ym-ring-inner" cx="150" cy="150" r="115" fill="none" stroke="url(#mg)" stroke-width="1" opacity=".18" stroke-dasharray="6 4"/>
+<circle cx="150" cy="10" r="3" fill="#ff4d8d" opacity=".5"/>
+<circle cx="290" cy="150" r="3" fill="#c084fc" opacity=".5"/>
+<circle cx="150" cy="290" r="3" fill="#ff85a2" opacity=".5"/>
+<circle cx="10" cy="150" r="3" fill="#a855f7" opacity=".5"/>
+<text x="90" y="195" font-family="Georgia,serif" font-size="155" font-weight="bold" fill="url(#mg)" filter="url(#mgl)" text-anchor="middle">Y</text>
+<text x="215" y="195" font-family="Georgia,serif" font-size="155" font-weight="bold" fill="url(#mg)" filter="url(#mgl)" text-anchor="middle">M</text>
+<g class="ym-heart-anim">
+<text x="152" y="78" font-size="38" fill="#ff4d8d" text-anchor="middle" filter="url(#mgl)">♥</text>
+</g>
+</svg>
+<div class="ym-sub">إسمانا مع بعض... بيتكتب حكاية</div>
+<div class="ym-date">للأبد &amp; بعدها</div>
+</section>
+
+<!-- الرسالة -->
+<section class="letter-sec" data-s="2">
+<div class="sr" style="width:100%;max-width:700px">
+<h2 class="stitle">رسالة من القلب</h2><div class="sdiv"></div>
+<div class="ltr-box">
+<div class="ltr-greet">حبيبتي...</div>
+<div class="ltr-body" id="lb"><span class="tcur" id="tc"></span></div>
+<button class="skip" id="sk">تخطّي الكتابة ←</button>
+</div>
+</div>
+</section>
+
+<!-- أسباب -->
+<section class="reasons-sec" data-s="3">
+<div class="sr" style="width:100%;max-width:800px">
+<h2 class="stitle">أسباب بحبك</h2><div class="sdiv"></div>
+<div class="reasons-grid">
+<div class="r-card"><span class="r-icon">✨</span><h3 class="r-title">ضحكتكِ</h3><p class="r-desc">بتشعل في الفرحة حاجة مش قادر أصفها... ضحكتكِ بتغيّر مزاجي في ثانية</p></div>
+<div class="r-card"><span class="r-icon">🎵</span><h3 class="r-title">صوتكِ</h3><p class="r-desc">أجمل صوت سمعته في حياتي... لما بتتكلمي الدنيا بتعني سكوت عشان أسمعك</p></div>
+<div class="r-card"><span class="r-icon">🌙</span><h3 class="r-title">حنيتكِ</h3><p class="r-desc">في طريقتكِ إنكِ تاخدي بالك مني حاجة بتخليني أحس إني الأهم في الدنيا</p></div>
+<div class="r-card"><span class="r-icon">💎</span><h3 class="r-title">ذكائكِ</h3><p class="r-desc">عقلكِ من الأشياء اللي بتخطفني... الطريقة اللي بتفكري بيها بتدهشني كل مرة</p></div>
+<div class="r-card"><span class="r-icon">🔥</span><h3 class="r-title">شغفكِ</h3><p class="r-desc">لما بتتكلمي عن اللي بتحبيه، عينيكِ بتشعل... وده مشهد مش بيملّ أبداً</p></div>
+<div class="r-card"><span class="r-icon">∞</span><h3 class="r-title">وجودكِ</h3><p class="r-desc">مجرد إنتي موجود في حياتي ده أكبر نعمة... وبشكر ربك كل يوم عليكِ</p></div>
+</div>
+</div>
+</section>
+
+<!-- العهود -->
+<section class="vows-sec" data-s="4">
+<div class="sr" style="width:100%;max-width:600px">
+<h2 class="stitle">عهود من القلب</h2><div class="sdiv"></div>
+<div class="vows-list">
+<div class="vow-item"><div class="vow-num">١</div><div class="vow-content"><h3>وعد الأمان</h3><p>أكون المكان اللي بتيجي ليه لما الدنيا تكون صعبة... ملاذكِ الآمن اللي مفيش فيه حكم ولا لوم</p></div></div>
+<div class="vow-item"><div class="vow-num">٢</div><div class="vow-content"><h3>وعد الصبر</h3><p>أصبر معاكِ في أي ظرف... في أي لحظة ضعف أو شك... لأن الحب الحقيقي بيتحمّل</p></div></div>
+<div class="vow-item"><div class="vow-num">٣</div><div class="vow-content"><h3>وعد النمو</h3><p>أكبر معاكِ كل يوم... أكون نسخة أحسن مني عشان أستاهل ثقتكِ وحبكِ</p></div></div>
+<div class="vow-item"><div class="vow-num">٤</div><div class="vow-content"><h3>وعد الأبد</h3><p>أمشي معاكِ لآخر الطريق... وما أسيبكِ لحظة واحدة... ده وعد مش مجرد كلام</p></div></div>
+</div>
+</div>
+</section>
+
+<!-- القصة -->
+<section data-s="5">
+<div class="sr" style="width:100%;max-width:600px">
+<h2 class="stitle">محطات في الطريق</h2><div class="sdiv"></div>
+<div class="tl">
+<div class="tli"><div class="tld"></div><div class="tl-date">البداية</div><h3 class="tl-title">أول نظرة</h3><p class="tl-desc">لما عينيّ وقعت عليكِ أول مرة، حسيت إن الدنيا وقفت ثانية. مش عارف أشرّح ده... بس ده كان الإحساس.</p></div>
+<div class="tli"><div class="tld"></div><div class="tl-date">بعد كده</div><h3 class="tl-title">أول ضحكة سوا</h3><p class="tl-desc">أول مرة ضحكنا مع بعض، عرفت إن في حاجة خاصة بيننا. ضحكتكِ خلّت كل حاجة حلوة حوالينا.</p></div>
+<div class="tli"><div class="tld"></div><div class="tl-date">واللي بعد كده</div><h3 class="tl-title">لحظة الإدراك</h3><p class="tl-desc">في لحظة هدوء، جالي إحساس إنكِ مش مجرد شخص عابر... إنتي الشخص اللي كنت بدور عليه من غير ما أعرف.</p></div>
+<div class="tli"><div class="tld"></div><div class="tl-date">اليوم ده</div><h3 class="tl-title">اليوم الموعود</h3><p class="tl-desc">كل اللي قبله كان مقدمة لليوم ده... اليوم اللي أقرر فيه أقضي بقية عمري معاكِ. خطوتنا الأولى في طريق الأبد.</p></div>
+</div>
+</div>
+</section>
+
+<!-- المفاجأة -->
+<section class="surp-sec" data-s="6">
+<div class="sr">
+<h2 class="stitle">مفاجأة</h2><div class="sdiv"></div>
+<p style="color:var(--txt2);margin-bottom:28px;font-size:.9rem">ضغطي هنا عشان تشوفي حاجة غالية</p>
+<button class="surp-btn" id="surpBtn">✨ اكتشفي ✨</button>
+<div class="surp-msg" id="surpM">أنتِ أغلى حاجة في حياتي</div>
+<div class="surp-sub" id="surpS">وكل يوم بكتشف إنكِ أغلى مما أتخيل 💗</div>
+</div>
+</section>
+
+<!-- مقياس الحب -->
+<section class="meter-sec" data-s="7">
+<div class="sr">
+<h2 class="stitle">مقياس الحب</h2><div class="sdiv"></div>
+<svg class="meter-svg" viewBox="0 0 200 130">
+<defs><linearGradient id="mGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff4d8d"/><stop offset="50%" stop-color="#c084fc"/><stop offset="100%" stop-color="#ff85a2"/></linearGradient></defs>
+<path class="meter-arc-bg" d="M20 110A80 80 0 0 1 180 110"/>
+<path class="meter-arc-fill" id="mArc" d="M20 110A80 80 0 0 1 180 110"/>
+<text class="meter-val" id="mVal" x="100" y="90" text-anchor="middle">0%</text>
+<text class="meter-label" x="100" y="118" text-anchor="middle">قدر حبي ليكِ</text>
+</svg>
+<div><button class="meter-btn" id="mBtn">❤️ قيسيه</button></div>
+<div class="meter-result" id="mRes">الحب مش بيتقاس بأرقام... لكن لو كان، هيزيد عن أي رقم في الدنيا</div>
+</div>
+</section>
+
+<!-- العد -->
+<section data-s="8">
+<div class="sr">
+<h2 class="stitle">العد التنازلي</h2><div class="sdiv"></div>
+<p style="color:var(--txt2);margin-bottom:8px;font-size:.9rem">لبداية حياتنا سوا</p>
+<div class="cd-grid">
+<div class="cd-item"><div class="cd-num" id="cD">000</div><div class="cd-lbl">يوم</div></div>
+<div class="cd-item"><div class="cd-num" id="cH">00</div><div class="cd-lbl">ساعة</div></div>
+<div class="cd-item"><div class="cd-num" id="cM">00</div><div class="cd-lbl">دقيقة</div></div>
+<div class="cd-item"><div class="cd-num" id="cS">00</div><div class="cd-lbl">ثانية</div></div>
+</div>
+</div>
+</section>
+
+<!-- السؤال -->
+<section data-s="9">
+<div class="sr">
+<h2 class="q-text">هل تقبلي نكمل الحكاية سوا؟</h2>
+<div class="q-btns" id="qBtns">
+<button class="y-btn" id="yBtn">نعم 💗</button>
+<button class="n-btn" id="nBtn">لا</button>
+<span class="n-msg" id="nMsg">مفيش مفر! 😂</span>
+</div>
+</div>
+</section>
+
+<!-- الخاتمة -->
+<section class="fin" id="fin" data-s="10">
+<svg class="ring-svg" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffd700"/><stop offset="50%" stop-color="#ffecb3"/><stop offset="100%" stop-color="#ffc107"/></linearGradient>
+<filter id="rgl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="100" cy="115" rx="48" ry="16" fill="none" stroke="url(#rg)" stroke-width="5.5" filter="url(#rgl)"/>
+<polygon points="100,72 114,96 100,118 86,96" fill="url(#rg)" filter="url(#rgl)"/>
+<polygon points="100,77 108,93 100,102 92,93" fill="rgba(255,255,255,.35)"/>
+<text x="132" y="84" font-size="13" fill="#ffd700">✦</text>
+<text x="64" y="88" font-size="9" fill="#ffd700">✦</text>
+<text x="120" y="132" font-size="7" fill="#ffd700">✦</text>
+</svg>
+<div class="fin-msg">إلى الأبد...<br>وإلى ما هو أبعد</div>
+<div class="fin-sub">مع حبي الأبدي لكِ، في كل لحظة وفي كل عمر... إنتِ نصّي التاني</div>
+<button class="fin-btn" id="finBtn">إلى الأبد 💍</button>
+</section>
+
+</main>
+
+<!-- أوفرلاي نهائي -->
+<div class="fo" id="fo">
+<svg class="fo-ym" viewBox="0 0 300 300">
+<defs><linearGradient id="fg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4d8d"/><stop offset="50%" stop-color="#c084fc"/><stop offset="100%" stop-color="#ff85a2"/></linearGradient><filter id="fgl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle cx="150" cy="150" r="130" fill="none" stroke="url(#fg)" stroke-width=".5" opacity=".3"/>
+<text x="90" y="195" font-family="Georgia,serif" font-size="155" font-weight="bold" fill="url(#fg)" filter="url(#fgl)" text-anchor="middle">Y</text>
+<text x="215" y="195" font-family="Georgia,serif" font-size="155" font-weight="bold" fill="url(#fg)" filter="url(#fgl)" text-anchor="middle">M</text>
+<text x="152" y="78" font-size="36" fill="#ff4d8d" text-anchor="middle" filter="url(#fgl)">♥</text>
+</svg>
+<div class="fo-txt">إلى الأبد</div>
+<div class="fo-sub">مع حبي لكِ... دايماً</div>
+</div>
+
+<!-- أزرار عائمة -->
+<button class="fbtn" id="mus" aria-label="موسيقى"><div class="mbars" id="mb"><span></span><span></span><span></span><span></span></div></button>
+<button class="fbtn" id="hb" aria-label="نبضة حب"><svg class="hb-icon" id="hbI" viewBox="0 0 40 40" width="22" height="22"><path d="M20 35C20 35 5 22 5 14C5 8 10 4 15 4C17.5 4 19.5 5.5 20 7C20.5 5.5 22.5 4 25 4C30 4 35 8 35 14C35 22 20 35 20 35Z" fill="var(--pink)"/></svg></button>
+
+<script>
+/* ===== الإعدادات ===== */
+const CFG={particles:70,typingSpd:38,cdDate:new Date('2026-01-01T00:00:00'),noMax:5};
+
+/* ===== نص الرسالة ===== */
+const LT=`منذ اللحظة الأولى اللي عينيّ فيها وقعت عليكِ، عرفت إن الكون اتحول. مش مجرد كلام رومانسي بتقوله في الأفلام... لا، ده كان إحساس حقيقي نزل في قلبي وملأ كل ذرة فيّ.
+
+كل يوم بيكشف لي عنكِ وجه جديد بيخطفني. ضحكتكِ اللي بتشعل فرح في صدري، نظراتكِ اللي بتوصلني لسكون مش عارف ألاقيه في أي مكان تاني، صوتكِ اللي بيبقى أجمل صوت سمعته في حياتي.
+
+وبالرغم من كده، كل يوم بحبك أكتر من اللي قبله. كيف إحساس ممكن يكبر كل يوم وهو أصلاً كبير لدرجة إنه مبيسعش في صدري؟ بس ده اللي بيحصل.
+
+خطوبتنا مش مجرد حلقة ولا ورقة... دي وعد مني ليكِ. وعد إني هكون معاكِ في السعة والضيق، في الفرح والحزن. وعد إني هسمعكِ قبل ما أتكلم، وهكون ملاذكِ الآمن.
+
+فاكرين لما كنا بنحلم بالمستقبل؟ كل حلم بيكون أحلى لما أتخيلكِ فيه. بيتنا الصغير، الصبح اللي بنفطر فيه سوا، والمسائيات اللي هنقعد فيها على الشرفة ونحكي.
+
+إنتي مش مجرد جزء من حياتي... إنتي حياتي كلها. قبل ما أقابلك، كنت عايش بس مش حاسس إني عايش. وأنتِ جيتي وعلّمتيني معنى الحب الحقيقي.
+
+عايز أقولك كمان... إنتي اللي خليتني شخص أحسن. إنتي اللي علمتيني أصبر، أتنازل، أحب بلا شروط. تأثيركِ فيا ده تغيير حقيقي.
+
+وفي الآخر، عايزكِ تعرفي إنكِ اختياري... وكل يوم بختاركِ تاني. لأنكِ مش مجرد حبيبة... إنتي الروح اللي كملتني، وإنتي الحب اللي عشته ومش مصدق إنه حقيقي.`;
+
+/* ===== كلمات سرية ===== */
+const SW={'الحب':'أكبر من أي كلمة توصفه','المستقبل':'كل يوم بيتصور أحلى معاكِ','بيتنا':'حلم عمرنا وهنحققه سوا','الأمان':'مكانكِ في قلبي أأمن مكان','حياتي':'إنتي حياتي كلها مش جزء منها','الحب الحقيقي':'ده اللي لقيته لما لقيتكِ'};
+
+/* ===== كلمات عائمة ===== */
+const LW=['حب','أمان','سلام','فرح','أمل','وفاء','حنان','شوق','نور','قرب','سكينة','دفء'];
+const fwEl=document.getElementById('fw');
+function spawnWord(){
+const w=document.createElement('div');w.className='fw';
+w.textContent=LW[Math.floor(Math.random()*LW.length)];
+w.style.left=Math.random()*100+'%';
+w.style.setProperty('--d',(10+Math.random()*15)+'s');
+w.style.setProperty('--o',(0.03+Math.random()*0.05).toFixed(3));
+w.style.fontSize=(12+Math.random()*14)+'px';
+fwEl.appendChild(w);setTimeout(()=>w.remove(),25000);
+}
+
+/* ===== الجزيئات ===== */
+const pC=document.getElementById('pC'),px=pC.getContext('2d');
+let pts=[],isLt=false;
+function rsPC(){pC.width=innerWidth;pC.height=innerHeight}
+class P{
+constructor(){this.r()}
+r(){this.x=Math.random()*pC.width;this.y=Math.random()*pC.height;this.sz=Math.random()*2+.5;this.vy=-Math.random()*.35-.05;this.vx=(Math.random()-.5)*.15;this.ph=Math.random()*Math.PI*2;this.ts=Math.random()*.02+.005}
+u(){this.y+=this.vy;this.x+=this.vx;this.ph+=this.ts;if(this.y<-10){this.y=pC.height+10;this.x=Math.random()*pC.width}if(this.x<-10)this.x=pC.width+10;if(this.x>pC.width+10)this.x=-10}
+d(){const o=.3+Math.sin(this.ph)*.35;const c=isLt?'200,100,150':'255,200,230';
+px.beginPath();px.arc(this.x,this.y,Math.max(.1,this.sz),0,Math.PI*2);px.fillStyle=`rgba(${c},${Math.max(0,o)})`;px.fill();
+px.beginPath();px.arc(this.x,this.y,Math.max(.1,this.sz*3),0,Math.PI*2);px.fillStyle=`rgba(${c},${Math.max(0,o*.08)})`;px.fill()}
+}
+function initP(){rsPC();pts=[];for(let i=0;i<CFG.particles;i++)pts.push(new P)}
+function aP(){px.clearRect(0,0,pC.width,pC.height);pts.forEach(p=>{p.u();p.d()});requestAnimationFrame(aP)}
+
+/* ===== الكونفيتي ===== */
+const cC=document.getElementById('cC'),cx=cC.getContext('2d');
+let cps=[],cOn=false;
+function rsCC(){cC.width=innerWidth;cC.height=innerHeight}
+class CP{
+constructor(x,y,h){this.x=x;this.y=y;this.h=h;this.sz=h?Math.random()*16+10:Math.random()*8+4;this.sx=(Math.random()-.5)*(h?14:20);this.sy=Math.random()*-(h?14:20)-4;this.g=.25;this.rot=Math.random()*360;this.rs=(Math.random()-.5)*12;this.cs=['#ff4d8d','#ff85a2','#a855f7','#c084fc','#fbbf24','#ff1a6d','#ffd700'];this.c=this.cs[Math.floor(Math.random()*this.cs.length)];this.o=1}
+u(){this.sy+=this.g;this.x+=this.sx;this.y+=this.sy;this.rot+=this.rs;this.sx*=.99;this.o-=.004}
+d(){if(this.o<=0)return;cx.save();cx.translate(this.x,this.y);cx.rotate(this.rot*Math.PI/180);cx.globalAlpha=Math.max(0,this.o);if(this.h){cx.font=this.sz+'px serif';cx.fillText('❤',0,0)}else{cx.fillStyle=this.c;cx.fillRect(-this.sz/2,-this.sz/4,this.sz,this.sz/2)}cx.restore()}
+}
+function fireC(n=150,h=50){rsCC();cC.classList.add('on');const mx=cC.width/2,my=cC.height/2;
+for(let i=0;i<n;i++)cps.push(new CP(mx+(Math.random()-.5)*200,my+(Math.random()-.5)*100,false));
+for(let i=0;i<h;i++)cps.push(new CP(mx+(Math.random()-.5)*300,my,true));
+if(!cOn){cOn=true;aC()}}
+function aC(){cx.clearRect(0,0,cC.width,cC.height);cps=cps.filter(p=>p.o>0&&p.y<cC.height+50);cps.forEach(p=>{p.u();p.d()});if(cps.length>0)requestAnimationFrame(aC);else{cOn=false;cC.classList.remove('on')}}
+
+/* ===== قلوب متطايرة ===== */
+function spawnH(n=1,x,y){for(let i=0;i<n;i++){const h=document.createElement('div');h.className='fh';h.textContent=['❤','💗','💖','💕','♥'][Math.floor(Math.random()*5)];h.style.setProperty('--dur',(3+Math.random()*3)+'s');h.style.setProperty('--sz',(14+Math.random()*20)+'px');h.style.left=(x||Math.random()*innerWidth)+'px';h.style.top=(y||innerHeight)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),6000)}}
+
+/* ===== شرارات الماوس ===== */
+document.addEventListener('mousemove',e=>{if(Math.random()>.75){const s=document.createElement('div');s.className='spark';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),700)}});
+
+/* ===== إيستر إيغ: دبل كليك ===== */
+document.addEventListener('dblclick',e=>{spawnH(6,e.clientX,e.clientY)});
+
+/* ===== الكتابة ===== */
+const lb=document.getElementById('lb'),tc=document.getElementById('tc'),sk=document.getElementById('sk');
+let tDone=false,tTO=null;
+function procSW(t){let r=t;Object.keys(SW).forEach((w,i)=>{const fi=r.indexOf(w);if(fi!==-1){r=r.substring(0,fi)+`<span class="sw" data-i="${i}">${w}<span class="st">${SW[w]}</span></span>`+r.substring(fi+w.length)}});return r}
+function startT(){if(tDone)return;let i=0;sk.classList.add('v');
+function go(){if(i<LT.length){const ct=LT.substring(0,i+1);if(i===LT.length-1){lb.innerHTML=procSW(ct).replace(/\n/g,'<br>');tc.classList.add('h');tDone=true;sk.classList.remove('v');actSW();return}lb.innerHTML=ct.replace(/\n/g,'<br>')+'<span class="tcur"></span>';i++;tTO=setTimeout(go,CFG.typingSpd+Math.random()*20)}}
+go()}
+function skipT(){if(tDone)return;clearTimeout(tTO);lb.innerHTML=procSW(LT).replace(/\n/g,'<br>');tc.classList.add('h');tDone=true;sk.classList.remove('v');actSW()}
+function actSW(){document.querySelectorAll('.sw').forEach(w=>{w.addEventListener('click',e=>{e.stopPropagation();w.classList.toggle('act');const r=w.getBoundingClientRect();spawnH(3,r.left+r.width/2,r.top);setTimeout(()=>w.classList.remove('act'),3000)})})}
+sk.addEventListener('click',skipT);
+
+/* ===== مراقبو التمرير ===== */
+const sObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');if(e.target.closest('.letter-sec')&&!tDone)setTimeout(startT,400);sObs.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+const tObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');tObs.unobserve(e.target)}})},{threshold:.3});
+const cObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');cObs.unobserve(e.target)}})},{threshold:.2});
+
+/* ===== شريط التقدم ===== */
+const prog=document.getElementById('prog');
+window.addEventListener('scroll',()=>{const st=scrollY,dh=document.documentElement.scrollHeight-innerHeight;prog.style.width=(dh>0?(st/dh)*100:0)+'%'});
+
+/* ===== توهج الماوس ===== */
+const glow=document.getElementById('glow');let gTO;
+document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';if(!glow.classList.contains('on'))glow.classList.add('on');clearTimeout(gTO);gTO=setTimeout(()=>glow.classList.remove('on'),3000)});
+
+/* ===== ناف الأقسام ===== */
+const snav=document.getElementById('snav'),dots=document.querySelectorAll('.sdot');
+const secs=document.querySelectorAll('[data-s]');
+function updNav(){let ci=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight/2)ci=i});dots.forEach((d,i)=>{d.classList.toggle('act',i===ci)})}
+window.addEventListener('scroll',updNav);
+dots.forEach(d=>{d.addEventListener('click',()=>{const i=+d.dataset.i;secs[i]?.scrollIntoView({behavior:'smooth',block:'center'})})});
+
+/* ===== المفاجأة ===== */
+const surpBtn=document.getElementById('surpBtn'),surpM=document.getElementById('surpM'),surpS=document.getElementById('surpS');
+let surpDone=false;
+surpBtn.addEventListener('click',()=>{if(surpDone)return;surpDone=true;surpBtn.classList.add('clk');isLt=true;document.body.classList.add('light');spawnH(18);fireC(120,35);setTimeout(()=>{surpM.classList.add('v');surpS.classList.add('v')},600)});
+
+/* ===== مقياس الحب ===== */
+const mArc=document.getElementById('mArc'),mVal=document.getElementById('mVal'),mBtn=document.getElementById('mBtn'),mRes=document.getElementById('mRes');
+let mDone=false;
+mBtn.addEventListener('click',()=>{if(mDone)return;mDone=true;mBtn.classList.add('clk');
+let p=0;const iv=setInterval(()=>{p+=2;if(p>=100){clearInterval(iv);mArc.classList.add('full');mVal.textContent='∞';mRes.classList.add('v');spawnH(10);fireC(80,30);return}mVal.textContent=p+'%';mArc.style.strokeDashoffset=251-(251*p/100)},30)});
+
+/* ===== العد التنازلي ===== */
+const cD=document.getElementById('cD'),cH=document.getElementById('cH'),cM=document.getElementById('cM'),cS=document.getElementById('cS');
+function updCD(){const d=CFG.cdDate.getTime()-Date.now();if(d<=0){cD.textContent='0';cH.textContent='00';cM.textContent='00';cS.textContent='00';return}
+cD.textContent=String(Math.floor(d/864e5)).padStart(3,'0');cH.textContent=String(Math.floor(d%864e5/36e5)).padStart(2,'0');cM.textContent=String(Math.floor(d%36e5/6e4)).padStart(2,'0');cS.textContent=String(Math.floor(d%6e4/1e3)).padStart(2,'0')}
+setInterval(updCD,1000);updCD();
+
+/* ===== السؤال ===== */
+const yBtn=document.getElementById('yBtn'),nBtn=document.getElementById('nBtn'),nMsg=document.getElementById('nMsg'),qBtns=document.getElementById('qBtns');
+let nEsc=0;
+yBtn.addEventListener('click',()=>{fireC(250,90);spawnH(35);yBtn.style.transform='scale(1.5)';yBtn.style.boxShadow='0 0 100px var(--glowP)';nBtn.classList.add('van');nMsg.classList.remove('v');
+setTimeout(()=>{yBtn.style.transform='';yBtn.style.boxShadow='';yBtn.textContent='أحبك 💗';yBtn.style.pointerEvents='none'},1500);
+setTimeout(()=>{const fin=document.getElementById('fin');fin.classList.add('v');fin.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>spawnH(12),1000)},2200)});
+function escN(){if(nEsc>=CFG.noMax){nBtn.classList.add('van');nMsg.classList.add('v');return}nEsc++;const cr=qBtns.getBoundingClientRect(),br=nBtn.getBoundingClientRect(),mx=cr.width-br.width-20;
+let nx,ny;do{nx=Math.random()*mx;ny=(Math.random()-.5)*80}while(Math.abs(nx-parseFloat(nBtn.style.left||0))<50);
+nBtn.style.left=nx+'px';nBtn.style.top=ny+'px';nBtn.style.transform=`scale(${Math.max(.5,1-nEsc*.1)})`;
+if(nEsc>=3)nMsg.classList.add('v');spawnH(1,nBtn.getBoundingClientRect().left+20,nBtn.getBoundingClientRect().top)}
+nBtn.addEventListener('mouseenter',escN);
+nBtn.addEventListener('touchstart',e=>{e.preventDefault();escN()},{passive:false});
+
+/* ===== الخاتمة ===== */
+const finBtn=document.getElementById('finBtn'),fo=document.getElementById('fo');
+finBtn.addEventListener('click',()=>{fireC(350,130);spawnH(55);finBtn.style.transform='scale(1.2)';finBtn.style.boxShadow='0 0 100px var(--glowP)';
+setTimeout(()=>{fo.classList.add('v');let iv=setInterval(()=>spawnH(4),400);setTimeout(()=>clearInterval(iv),12000)},1000)});
+
+/* ===== الموسيقى ===== */
+let aCt=null,mG=null,mP=false;
+const mus=document.getElementById('mus'),mb=document.getElementById('mb');
+function creMus(){aCt=new(window.AudioContext||window.webkitAudioContext)();mG=aCt.createGain();mG.gain.value=0;mG.connect(aCt.destination);
+const fl=aCt.createBiquadFilter();fl.type='lowpass';fl.frequency.value=550;fl.Q.value=.5;fl.connect(mG);
+[130.81,164.81,196,261.63].forEach((f,i)=>{const o=aCt.createOscillator();o.type='sine';o.frequency.value=f;const g=aCt.createGain();g.gain.value=i<2?.12:.06;o.connect(g);g.connect(fl);o.start();
+const l=aCt.createOscillator();l.frequency.value=.07+i*.025;const lg=aCt.createGain();lg.gain.value=1.2;l.connect(lg);lg.connect(o.frequency);l.start()});
+const bl=aCt.createOscillator();bl.frequency.value=.04;const bg=aCt.createGain();bg.gain.value=.012;bl.connect(bg);bg.connect(mG.gain);bl.start()}
+function togMus(){if(!aCt)creMus();if(aCt.state==='suspended')aCt.resume();
+if(mP){mG.gain.linearRampToValueAtTime(0,aCt.currentTime+1);mP=false;mb.classList.remove('play')}else{mG.gain.linearRampToValueAtTime(.05,aCt.currentTime+2);mP=true;mb.classList.add('play')}}
+mus.addEventListener('click',togMus);
+
+/* ===== زر النبضة ===== */
+const hb=document.getElementById('hb'),hbI=document.getElementById('hbI');
+let hbCool=false;
+hb.addEventListener('click',()=>{if(hbCool)return;hbCool=true;hbI.classList.add('beat');spawnH(8,innerWidth-50,innerHeight-100);
+setTimeout(()=>hbI.classList.remove('beat'),200);setTimeout(()=>{hbCool=false},2000)});
+
+/* ===== شاشة الافتتاح ===== */
+const intro=document.getElementById('intro'),main=document.getElementById('main');
+document.getElementById('introBtn').addEventListener('click',()=>{intro.classList.add('off');
+setTimeout(()=>{togMus();mus.classList.add('on');hb.classList.add('on');snav.classList.add('on')},400);
+setTimeout(()=>{main.style.display='block';
+document.querySelectorAll('.sr').forEach(el=>sObs.observe(el));
+document.querySelectorAll('.tli').forEach(el=>tObs.observe(el));
+document.querySelectorAll('.r-card').forEach((el,i)=>{el.style.transitionDelay=i*.12+'s';cObs.observe(el)});
+document.querySelectorAll('.vow-item').forEach((el,i)=>{el.style.transitionDelay=i*.15+'s';tObs.observe(el)});
+},700);
+setTimeout(()=>spawnH(10),1100)});
+
+/* ===== تهيئة ===== */
+addEventListener('resize',()=>{rsPC();rsCC()});
+initP();aP();rsCC();
+setInterval(()=>{if(intro.classList.contains('off')&&Math.random()>.65)spawnH(1)},4500);
+setInterval(()=>{if(intro.classList.contains('off'))spawnWord()},3000);
+</script>
+</body>
+</html>
